@@ -209,14 +209,16 @@ function calc(){
    return {no:j+1,key:k,pc:c.map(v=>N?Math.round(1000*v/N)/10:0),pl:N?Math.round(1000*ln/N)/10:0}});
   return {t,lb,sn,o,K,it}});
  const ES=em.map((mx,j)=>{if(!mx)return null;const v=st.map(s=>s.e[j]),pc=n=>N?Math.round(1000*n/N)/10:0,fu=v.filter(x=>x>=mx).length,ze=v.filter(x=>x<=0).length;return {no:j+1,mx,pf:pc(fu),pp:pc(N-fu-ze),pz:pc(ze)}}).filter(Boolean);
- const rem=all.map(s=>{if(!s.ok||s.tt)return 'Tidak Ada';
-  const l=[];s.b.forEach((v,j)=>{if(!v)l.push(S.kd[j]||'Soal PG '+(j+1))});
-  s.e.forEach((v,j)=>{if(em[j]&&v/em[j]<=.55)l.push(S.ek[j]||'Soal essay '+(j+1))});
-  XK.forEach(({t,c,lb})=>s.xs[t].b.forEach((v,j)=>{if(!v)l.push(c.kd[j]||lb+' no '+(j+1))}));
-  return l.length?l.join('; ')+';':'Tidak Ada'});
- const rk=[...P.map((p,j)=>({t:'Objektif',no:j+1,kd:p.kd,n:st.filter(s=>!s.tt&&!s.b[j]).map(s=>s.n)})),
+ const NX={K:'PG Kompleks',B:'Benar/Salah',T:'Sesuai/Tidak Sesuai',M:'Menjodohkan'},NI='(Indikator belum diisi di Pengaturan)';
+ const rl=all.map(s=>{if(!s.ok||s.tt)return [];const m=new Map(),ad=(kd,lab,no)=>{const key=String(kd||'').trim()||NI;if(!m.has(key))m.set(key,new Map());const g=m.get(key);if(!g.has(lab))g.set(lab,[]);g.get(lab).push(no)};
+  s.b.forEach((v,j)=>{if(!v)ad(S.kd[j],'PG',j+1)});
+  s.e.forEach((v,j)=>{if(em[j]&&v/em[j]<=.55)ad(S.ek[j],'Essay',j+1)});
+  XK.forEach(({t,c})=>s.xs[t].b.forEach((v,j)=>{if(!v)ad(c.kd[j],NX[t],j+1)}));
+  return [...m].map(([kd,g])=>({kd,refs:[...g].map(([lab,ns])=>({lab,ns}))}))});
+ const rem=rl.map(l=>l.length?l.map(x=>x.kd+' \u2192 ulangi '+x.refs.map(q=>q.lab+' no. '+q.ns.join(', ')).join('; ')).join('\n'):'Tidak Ada');
+ const rk=[...P.map((p,j)=>({t:'PG',no:j+1,kd:p.kd,n:st.filter(s=>!s.tt&&!s.b[j]).map(s=>s.n)})),
   ...E.map((p,j)=>({t:'Essay',no:j+1,kd:p.kd,n:all.filter(s=>s.ok&&!s.tt&&em[j]&&s.e[j]/em[j]<=.55).map(s=>s.n)})),...XA.flatMap(a=>a.it.map((p,j)=>({t:a.sn,no:p.no,kd:p.kd,n:st.filter(s=>!s.tt&&!s.xs[a.t].b[j]).map(s=>s.n)})))];
- return {k,nP,nE,em,all,st,N,al,P,E,rem,rk,XK,XA,XS,ES}}
+ return {k,nP,nE,em,all,st,N,al,P,E,rem,rl,rk,XK,XA,XS,ES}}
 
 const esk=c=>/^(Tidak|Belum)/.test(c)?'r':/^(Baik|Tuntas)/.test(c)?'g':'y';
 const bd=t=>t=='-'?'-':'<span class="b '+esk(t)+'">'+esc(t)+'</span>';
@@ -277,9 +279,9 @@ const V=[
  ()=>{const r=calc();return card(hdr('HASIL ANALISIS SOAL ESSAY/URAIAN')+(r.nE?tb(['No Butir','Kemampuan yang diukur','Koef. daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Kesimpulan akhir'],
    r.E.map(p=>[C(p.no),esc(p.kd),C(f(p.db,3)),C(bd(p.dbk)),C(f(p.p,3)),C(p.tk),C(bd(p.ket))])):'<p class="mu">Tidak ada soal essay. Atur jumlah soal essay di tab Pengaturan.</p>')+sig())},
  ()=>{const r=calc();return card(hdr('HASIL ANALISIS SOAL BENTUK LAIN')+(r.XA.length?r.XA.map(a=>'<h3>'+a.lb+'</h3>'+tb(['No Butir','Kunci','Kemampuan yang diukur','Koef. daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Keterangan'],a.it.map(p=>[C(p.no),C(esc(p.key)),esc(p.kd),C(f(p.db,3)),C(bd(p.dbk)),C(f(p.p,3)),C(p.tk),C(bd(p.ket))]))).join(''):'<p class="mu">Belum ada soal. Isi kunci jawaban tiap bentuk soal di tab Pengaturan.</p>')+sig())},
- ()=>{const r=calc();return card(hdr('MATERI REMEDIAL INDIVIDUAL DAN KLASIKAL')+tb(['No','Nama Peserta','L/P','Materi remedial'],r.all.map((s,i)=>[C(i+1),esc(s.n),C(esc(s.jk)),esc(r.rem[i])]))+sig())
+ ()=>{const r=calc();return card(hdr('MATERI REMEDIAL INDIVIDUAL DAN KLASIKAL')+tb(['No','Nama Peserta','L/P','Indikator yang harus diulang dan nomor soalnya'],r.all.map((s,i)=>[C(i+1),esc(s.n),C(esc(s.jk)),r.rl[i].length?r.rl[i].map(x=>'<b>'+esc(x.kd)+'</b><br>Ulangi: '+x.refs.map(q=>esc(q.lab)+' no. '+q.ns.join(', ')).join('; ')).join('<br><br>'):'Tidak Ada']))+sig())
   +card(hdr('PENGELOMPOKAN PESERTA REMEDIAL')+'<p class="mu">Klasikal bila lebih dari 15% peserta perlu remedial pada kompetensi tersebut.</p>'
-   +tb(['Jenis','No','Kompetensi Dasar','Peserta remedial','Klasikal','Hari','Tgl','Jam','Tempat'],r.rk.map(x=>[x.t,C(x.no),esc(x.kd),x.n.length?esc(x.n.join('; ')):'Tidak Ada',C(r.N&&x.n.length/r.N>.15?bd('Ya'):'-'),'','','','']))+sig())}];
+   +tb(['Jenis','No','Indikator / Materi','Peserta remedial','Klasikal','Hari','Tgl','Jam','Tempat'],r.rk.map(x=>[x.t,C(x.no),esc(x.kd),x.n.length?esc(x.n.join('; ')):'Tidak Ada',C(r.N&&x.n.length/r.N>.15?bd('Ya'):'-'),'','','','']))+sig())}];
 
 function render(){
  $('nv').innerHTML=TABS.map((t,i)=>'<button class="'+(i==T?'on':'')+'" data-t="'+i+'">'+t+'</button>').join('');
@@ -402,8 +404,8 @@ async function exportX(){
  if(r.ES.length)add('Sebaran Essay',[['No','Skor maksimal','Skor penuh (%)','Skor sebagian (%)','Skor 0 (%)'],...r.ES.map(p=>[p.no,p.mx,p.pf,p.pp,p.pz])]);
  add('Essay',[['No','Kemampuan','Daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Kesimpulan'],...r.E.map(p=>[p.no,p.kd,f(p.db,3),p.dbk,f(p.p,3),p.tk,p.ket])]);
  r.XA.forEach(a=>add(a.sn,[['No','Kunci','Kemampuan','Daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Keterangan'],...a.it.map(p=>[p.no,p.key,p.kd,f(p.db,3),p.dbk,f(p.p,3),p.tk,p.ket])]));
- add('Remedial',[['No','Nama','Materi remedial'],...r.all.map((s,i)=>[i+1,s.n,r.rem[i]])]);
- add('Remedial Klasikal',[['Jenis','No','Kompetensi','Peserta remedial'],...r.rk.map(x=>[x.t,x.no,x.kd,x.n.join('; ')||'Tidak Ada'])]);
+ add('Remedial',[['No','Nama','Indikator yang harus diulang dan nomor soal'],...r.all.map((s,i)=>[i+1,s.n,r.rem[i]])]);
+ add('Remedial Klasikal',[['Jenis soal','No soal','Indikator / Materi','Peserta remedial'],...r.rk.map(x=>[x.t,x.no,x.kd,x.n.join('; ')||'Tidak Ada'])]);
  dl('hasil-analisis-butir.xlsx',w)}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.l;if(!k)return;const a=ml(k).slice();a[+t.dataset.i]=t.value;S.m[k]=a;save()});
 document.addEventListener('click',e=>{const t=e.target.closest?e.target.closest('[data-la],[data-ld]'):null;if(!t)return;
