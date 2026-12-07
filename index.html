@@ -187,7 +187,8 @@ function calc(){
   return {i,n:r.n||'',jk:r.jk||'',a,b,bn,sl,sp,np,e,se,ne,t,ok,tt,pd:ok?pred(t):''}
  }).filter((s,i)=>{const r=S.s[i];return (r.n||'').trim()||s.a||(r.e||[]).some(v=>v!==''&&v!=null)});
  const XK=X.map(([t,lb,h,sn])=>({t,lb,sn,c:S.x[t],ky:px(t,S.x[t].key)})).filter(x=>x.ky.length);
- all.forEach(s=>{const r=S.s[s.i];s.xs={};XK.forEach(({t,ky,c})=>{const a=px(t,r.x&&r.x[t]),b=ky.map((k,j)=>a[j]===k?1:0),bn=sum(b),sx=+c.sb||0,sy=+c.ss||0,sp=bn*sx+(ky.length-bn)*sy;s.xs[t]={b,bn,sp,n:sx?sp/(ky.length*sx)*sk:0}});
+ all.forEach(s=>{const r=S.s[s.i];s.xs={};XK.forEach(({t,ky,c})=>{const a=px(t,r.x&&r.x[t]),b=ky.map((k,j)=>a[j]===k?1:0),bn=sum(b),sx=+c.sb||0,sy=+c.ss||0,sp=bn*sx+(ky.length-bn)*sy;s.xs[t]={a,b,bn,sp,n:sx?sp/(ky.length*sx)*sk:0}});
+  s.bt=s.bn+sum(XK.map(({t})=>s.xs[t].bn));s.st=(nP+sum(XK.map(({ky})=>ky.length)))-s.bt;
   const au=S.wa!==false,cs=[];if(nP)cs.push([au?nP*sb:+S.bP||0,s.np]);if(nE)cs.push([au?(emax||nE):+S.bE||0,s.ne]);XK.forEach(({t,c,ky})=>cs.push([au?ky.length*(+c.sb||0):+c.w||0,s.xs[t].n]));const w=sum(cs.map(x=>x[0]));
   s.t=!s.ok?NaN:w?sum(cs.map(x=>x[0]*x[1]))/w:0;s.tt=s.t>=S.kkm;s.pd=s.ok?pred(s.t):''});
  const st=all.filter(s=>s.ok),N=st.length,al='ABCDE'.slice(0,Math.min(5,+S.alt||4)).split('');
@@ -202,6 +203,12 @@ function calc(){
   const dbk=isNaN(r0)?'-':r0>.3?'Baik':r0>.2?'Cukup Baik':'Tidak Baik',tk=isNaN(p)?'-':p<.3?'Sulit':p<.7?'Sedang':'Mudah',td=dbk[0]=='T',sg=tk=='Sedang';
   return {no:j+1,kd:S.ek[j]||'',db:r0,dbk,p,tk,ket:tk=='-'?'-':td&&sg?'Cukup Baik':!td&&!sg?'Cukup Baik':td?'Tidak Baik':'Baik'}});
  const XA=XK.map(({t,lb,sn,c,ky})=>{const ys=st.map(s=>s.xs[t].bn);return {t,lb,sn,it:ky.map((k,j)=>{const x=st.map(s=>s.xs[t].b[j]),p=avg(x),r0=pr(x,ys),db=isNaN(r0)?0:r0,dc=db>=.3?2:db>=.2?1:0,tc=p<.3?0:p>.7?2:1;return {no:j+1,key:k,kd:c.kd[j]||'',db,dbk:['Tidak Baik','Cukup Baik','Baik'][dc],p,tk:['Sulit','Sedang','Mudah'][tc],ket:dc==0?'Tidak Baik':tc==1?'Baik':'Cukup Baik'}})}});
+ const XS=XK.map(({t,lb,sn,ky})=>{const K=t=='K',tkn=v=>!v?[]:K?[...String(v)]:[String(v)];let o;
+  if(t=='B')o=['B','S'];else if(t=='T')o=['S','T'];else{const z=new Set(al);ky.forEach(k=>tkn(k).forEach(c=>z.add(c)));st.forEach(s=>s.xs[t].a.forEach(v=>tkn(v).forEach(c=>z.add(c))));o=[...z].sort()}
+  const it=ky.map((k,j)=>{const c=o.map(()=>0);let ln=0;st.forEach(s=>{let hit=false;tkn(s.xs[t].a[j]).forEach(x=>{const i=o.indexOf(x);if(i>=0){c[i]++;hit=true}});if(!hit)ln++});
+   return {no:j+1,key:k,pc:c.map(v=>N?Math.round(1000*v/N)/10:0),pl:N?Math.round(1000*ln/N)/10:0}});
+  return {t,lb,sn,o,K,it}});
+ const ES=em.map((mx,j)=>{if(!mx)return null;const v=st.map(s=>s.e[j]),pc=n=>N?Math.round(1000*n/N)/10:0,fu=v.filter(x=>x>=mx).length,ze=v.filter(x=>x<=0).length;return {no:j+1,mx,pf:pc(fu),pp:pc(N-fu-ze),pz:pc(ze)}}).filter(Boolean);
  const rem=all.map(s=>{if(!s.ok||s.tt)return 'Tidak Ada';
   const l=[];s.b.forEach((v,j)=>{if(!v)l.push(S.kd[j]||'Soal PG '+(j+1))});
   s.e.forEach((v,j)=>{if(em[j]&&v/em[j]<=.55)l.push(S.ek[j]||'Soal essay '+(j+1))});
@@ -209,7 +216,7 @@ function calc(){
   return l.length?l.join('; ')+';':'Tidak Ada'});
  const rk=[...P.map((p,j)=>({t:'Objektif',no:j+1,kd:p.kd,n:st.filter(s=>!s.tt&&!s.b[j]).map(s=>s.n)})),
   ...E.map((p,j)=>({t:'Essay',no:j+1,kd:p.kd,n:all.filter(s=>s.ok&&!s.tt&&em[j]&&s.e[j]/em[j]<=.55).map(s=>s.n)})),...XA.flatMap(a=>a.it.map((p,j)=>({t:a.sn,no:p.no,kd:p.kd,n:st.filter(s=>!s.tt&&!s.xs[a.t].b[j]).map(s=>s.n)})))];
- return {k,nP,nE,em,all,st,N,al,P,E,rem,rk,XK,XA}}
+ return {k,nP,nE,em,all,st,N,al,P,E,rem,rk,XK,XA,XS,ES}}
 
 const esk=c=>/^(Tidak|Belum)/.test(c)?'r':/^(Baik|Tuntas)/.test(c)?'g':'y';
 const bd=t=>t=='-'?'-':'<span class="b '+esk(t)+'">'+esc(t)+'</span>';
@@ -225,6 +232,7 @@ const gp=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
 const inp=(p,l,t='text',x='')=>'<div><label>'+l+'</label><input data-p="'+p+'" type="'+t+'" value="'+esc(gp(p))+'" '+x+'></div>';
 
 const xt=r=>r.XA.map(a=>'<h3>'+a.lb+'</h3>'+tb(['No Butir','Kunci','Kemampuan yang diukur','Koef. daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Keterangan'],a.it.map(p=>[C(p.no),C(esc(p.key)),esc(p.kd),C(f(p.db,3)),C(bd(p.dbk)),C(f(p.p,3)),C(p.tk),C(bd(p.ket))]))).join('')+(r.nE?'<h3>Essay/Uraian</h3>'+tb(['No Butir','Kemampuan yang diukur','Koef. daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Kesimpulan akhir'],r.E.map(p=>[C(p.no),esc(p.kd),C(f(p.db,3)),C(bd(p.dbk)),C(f(p.p,3)),C(p.tk),C(bd(p.ket))])):'');
+const sbx=r=>r.XS.map(a=>'<h3>'+a.lb+'</h3>'+(a.K?'<p class="mu">Peserta boleh memilih lebih dari satu opsi, jadi jumlah persentase satu butir bisa lebih dari 100.</p>':'')+tb(['No Butir','Kunci',...a.o,'Tidak menjawab'],a.it.map(p=>[C(p.no),C(esc(p.key)),...p.pc.map((v,i)=>C((a.K?String(p.key).includes(a.o[i]):p.key==a.o[i])?'<b>'+v+'*</b>':v)),C(p.pl)]))).join('')+(r.ES.length?'<h3>Essay/Uraian</h3><p class="mu">Persentase peserta menurut skor yang diperoleh tiap soal.</p>'+tb(['No Butir','Skor maksimal','Skor penuh (%)','Skor sebagian (%)','Skor 0 (%)'],r.ES.map(p=>[C(p.no),C(p.mx),C(p.pf),C(p.pp),C(p.pz)])):'');
 let T=0;const TABS=['Pengaturan','Data Siswa','Daftar Nilai','Analisis Butir Soal','Sebaran Jawaban','Analisis Essay/Uraian','Analisis Soal Lain','Remedial'];
 const ml=k=>{S.m=S.m||{};let v=S.m[k];if(k=='materi'&&v==null&&S.m.tujuan)v=S.m.tujuan;return Array.isArray(v)?v:(v?[String(v)]:[''])};
 const ll=k=>ml(k).map(x=>String(x).trim()).filter(Boolean);
@@ -257,15 +265,15 @@ const V=[
   const wt=wr.reduce((q,x)=>q+Math.round((+x[2]||0)*100),0);
   const wc='<div class="np"><h3 style="margin-top:0">Bobot Nilai Akhir</h3><label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--tx);margin-bottom:10px"><input type="checkbox" id="wa" '+(au?'checked':'')+'> Bobot otomatis sesuai skor maksimal tiap jenis soal (Pengaturan)</label><div style="display:flex;flex-wrap:wrap;gap:12px">'+wr.map(x=>'<div><label>'+x[0]+'</label><input type="number" min="0" max="100" step="5" '+(au?'disabled':'data-w="'+x[1]+'"')+' value="'+(au?x[3]:Math.round((+x[2]||0)*100))+'" style="width:80px"> % <span class="mu">('+(au?x[4]:'dipakai '+x[3]+'%')+')</span></div>').join('')+'</div>'+(au?'<p class="mu">Bobot tiap jenis soal = skor maksimalnya (jumlah soal × skor benar tiap butir; untuk essay jumlah skor maksimal soal) dibagi total skor maksimal semua jenis soal, jadi otomatis ikut berubah bila kunci atau skor di Pengaturan diubah. Hapus centang untuk mengatur bobot manual.</p>':'<p class="mu">Ubah angkanya, nilai akhir langsung dihitung ulang. Bobot dihitung proporsional sehingga total tidak harus 100%. Total isian saat ini: <b>'+wt+'%</b>.</p>'+(wt!=100?'<p style="color:#b45309"><b>Total bobot '+wt+'%, bukan 100%.</b> Karena itu angka "dipakai" di samping tiap isian adalah hasil penyesuaian otomatis agar totalnya 100%.</p>':'')+'<p><button class="btn" id="wn">Jadikan total 100%</button> <button class="btn" id="we">Bagi rata</button></p>')+'</div>';
   return card(wc)+card(hdr('DAFTAR NILAI SISWA')+tb(['No','Nama Peserta','L/P','Benar','Salah','Nilai PG ('+bw[0]+'%)',...(r.nE?['Nilai Essay ('+bw[1]+'%)']:[]),...r.XK.map((x,k)=>'Nilai '+x.sn+' ('+bw[2+k]+'%)'),'Nilai Akhir','Predikat','Keterangan'],
-   r.all.map((s,i)=>[C(i+1),esc(s.n),C(esc(s.jk)),C(s.ok?s.bn:'-'),C(s.ok?s.sl:'-'),C(f(s.np)),...(r.nE?[C(f(s.ne))]:[]),...r.XK.map(x=>C(f(s.xs[x.t].n))),C('<b>'+f(s.t)+'</b>'),C(s.pd),C(s.ok?bd(s.tt?'Tuntas':'Belum tuntas'):'-')]))
+   r.all.map((s,i)=>[C(i+1),esc(s.n),C(esc(s.jk)),C(s.ok?s.bt:'-'),C(s.ok?s.st:'-'),C(f(s.np)),...(r.nE?[C(f(s.ne))]:[]),...r.XK.map(x=>C(f(s.xs[x.t].n))),C('<b>'+f(s.t)+'</b>'),C(s.pd),C(s.ok?bd(s.tt?'Tuntas':'Belum tuntas'):'-')]))
    +'<div class="k"><span>Jumlah peserta: <b>'+r.N+'</b></span><span>Tuntas: <b>'+tu+'</b> ('+f(r.N?100*tu/r.N:NaN,1)+'%)</span><span>Belum tuntas: <b>'+(r.N-tu)+'</b> ('+f(r.N?100*(r.N-tu)/r.N:NaN,1)+'%)</span><span>KKM: <b>'+S.kkm+'</b></span></div>'
    +tb(['','Nilai PG','Nilai Essay','Nilai Akhir'],[['Jumlah nilai',z1[0],z2[0],z3[0]],['Nilai terendah',z1[1],z2[1],z3[1]],['Nilai tertinggi',z1[2],z2[2],z3[2]],['Rata-rata',z1[3],z2[3],z3[3]],['Standar deviasi',z1[4],z2[4],z3[4]]].map(x=>[x[0],C(f(x[1])),C(f(x[2])),C(f(x[3]))]))+sig())},
  ()=>{const r=calc(),c={};r.P.forEach(p=>c[p.ket]=(c[p.ket]||0)+1);const d={};r.P.forEach(p=>d[p.dbk]=(d[p.dbk]||0)+1);
   return card(hdr('HASIL ANALISIS BUTIR SOAL')+'<h3>Pilihan Ganda</h3>'+'<div class="k">'+['Baik','Cukup Baik','Revisi Pengecoh','Tidak Baik'].map(t=>'<span>'+t+': <b>'+(c[t]||0)+'</b></span>').join('')+'</div>'
    +tb(['No Butir','Kemampuan yang diukur','Koef. daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Pengecoh tidak efektif','Keterangan'],
    r.P.map(p=>[C(p.no),esc(p.kd),C(f(p.db,3)),C(bd(p.dbk)),C(f(p.p,3)),C(p.tk),C(p.bad||'-'),C(bd(p.ket))]))+xt(r)+sig())},
- ()=>{const r=calc();return card(hdr('SEBARAN JAWABAN SOAL PILIHAN GANDA')+'<p class="mu">Persentase peserta memilih tiap opsi. Tanda * menunjukkan kunci jawaban.</p>'
-   +tb(['No Butir',...r.al,'Lainnya','Jumlah'],r.P.map(p=>[C(p.no),...p.pc.map((v,i)=>C(r.al[i]==p.key?'<b>'+v+'*</b>':(v<S.tp?'<span class="b r">'+v+'</span>':v))),C(p.pl),C(r.N?100:'-')]))+sig())},
+ ()=>{const r=calc();return card(hdr('SEBARAN JAWABAN')+'<p class="mu">Persentase peserta memilih tiap opsi. Tanda * menunjukkan kunci jawaban.</p>'+(r.XS.length||r.ES.length?'<h3>Pilihan Ganda</h3>':'')
+   +tb(['No Butir',...r.al,'Lainnya','Jumlah'],r.P.map(p=>[C(p.no),...p.pc.map((v,i)=>C(r.al[i]==p.key?'<b>'+v+'*</b>':(v<S.tp?'<span class="b r">'+v+'</span>':v))),C(p.pl),C(r.N?100:'-')]))+sbx(r)+sig())},
  ()=>{const r=calc();return card(hdr('HASIL ANALISIS SOAL ESSAY/URAIAN')+(r.nE?tb(['No Butir','Kemampuan yang diukur','Koef. daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Kesimpulan akhir'],
    r.E.map(p=>[C(p.no),esc(p.kd),C(f(p.db,3)),C(bd(p.dbk)),C(f(p.p,3)),C(p.tk),C(bd(p.ket))])):'<p class="mu">Tidak ada soal essay. Atur jumlah soal essay di tab Pengaturan.</p>')+sig())},
  ()=>{const r=calc();return card(hdr('HASIL ANALISIS SOAL BENTUK LAIN')+(r.XA.length?r.XA.map(a=>'<h3>'+a.lb+'</h3>'+tb(['No Butir','Kunci','Kemampuan yang diukur','Koef. daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Keterangan'],a.it.map(p=>[C(p.no),C(esc(p.key)),esc(p.kd),C(f(p.db,3)),C(bd(p.dbk)),C(f(p.p,3)),C(p.tk),C(bd(p.ket))]))).join(''):'<p class="mu">Belum ada soal. Isi kunci jawaban tiap bentuk soal di tab Pengaturan.</p>')+sig())},
@@ -387,9 +395,11 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!='fs')retu
  t.value=''});
 async function exportX(){
  const r=calc(),w=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(a),n);
- add('Nilai',[['No','Nama','L/P','Benar','Salah','Nilai PG ('+bobot(r)[0]+'%)',...(r.nE?['Nilai Essay ('+bobot(r)[1]+'%)']:[]),...r.XK.map((x,k)=>'Nilai '+x.sn+' ('+bobot(r)[2+k]+'%)'),'Nilai Akhir','Predikat','Keterangan'],...r.all.map((s,i)=>[i+1,s.n,s.jk,s.ok?s.bn:'',s.ok?s.sl:'',f(s.np),...(r.nE?[f(s.ne)]:[]),...r.XK.map(x=>f(s.xs[x.t].n)),f(s.t),s.pd,s.ok?(s.tt?'Tuntas':'Belum tuntas'):''])]);
+ add('Nilai',[['No','Nama','L/P','Benar','Salah','Nilai PG ('+bobot(r)[0]+'%)',...(r.nE?['Nilai Essay ('+bobot(r)[1]+'%)']:[]),...r.XK.map((x,k)=>'Nilai '+x.sn+' ('+bobot(r)[2+k]+'%)'),'Nilai Akhir','Predikat','Keterangan'],...r.all.map((s,i)=>[i+1,s.n,s.jk,s.ok?s.bt:'',s.ok?s.st:'',f(s.np),...(r.nE?[f(s.ne)]:[]),...r.XK.map(x=>f(s.xs[x.t].n)),f(s.t),s.pd,s.ok?(s.tt?'Tuntas':'Belum tuntas'):''])]);
  add('Analisis PG',[['No','Kemampuan','Daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Pengecoh tidak efektif','Keterangan'],...r.P.map(p=>[p.no,p.kd,f(p.db,3),p.dbk,f(p.p,3),p.tk,p.bad||'-',p.ket])]);
  add('Sebaran',[['No',...r.al,'Lainnya'],...r.P.map(p=>[p.no,...p.pc,p.pl])]);
+ r.XS.forEach(a=>add('Sebaran '+a.sn,[['No','Kunci',...a.o,'Tidak menjawab'],...a.it.map(p=>[p.no,p.key,...p.pc,p.pl])]));
+ if(r.ES.length)add('Sebaran Essay',[['No','Skor maksimal','Skor penuh (%)','Skor sebagian (%)','Skor 0 (%)'],...r.ES.map(p=>[p.no,p.mx,p.pf,p.pp,p.pz])]);
  add('Essay',[['No','Kemampuan','Daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Kesimpulan'],...r.E.map(p=>[p.no,p.kd,f(p.db,3),p.dbk,f(p.p,3),p.tk,p.ket])]);
  r.XA.forEach(a=>add(a.sn,[['No','Kunci','Kemampuan','Daya beda','Ket. daya beda','Tingkat kesukaran','Ket. kesukaran','Keterangan'],...a.it.map(p=>[p.no,p.key,p.kd,f(p.db,3),p.dbk,f(p.p,3),p.tk,p.ket])]));
  add('Remedial',[['No','Nama','Materi remedial'],...r.all.map((s,i)=>[i+1,s.n,r.rem[i]])]);
